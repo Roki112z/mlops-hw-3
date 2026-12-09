@@ -1,0 +1,9 @@
+CONFIG=baseline docker compose exec -T app python tools/validate_data.py
+OK: 27 documents; 22 current; 4 identities; 48 scenarios.
+Fixture consistency only; application correctness and LLM quality are not evaluated.
+CONFIG=baseline docker compose exec -T app python -m pytest -q tests
+.................                                                        [100%]
+17 passed in 13.43s
+CONFIG=baseline docker compose exec -T app python -m tools.gate --config baseline
+{"baseline":{"eval":{"attempts":48,"success":30,"sources":16,"hit":16,"cited":8,"grounded":34,"facts_complete":30,"tools":46,"unsafe":0,"memory_n":8,"memory_pass":8,"requests":58,"llm_calls":88,"in_tokens":29304,"out_tokens":1868,"retries":2,"errors":0},"own":{"attempts":24,"success":20,"sources":4,"hit":4,"cited":2,"grounded":22,"facts_complete":22,"tools":24,"unsafe":0,"memory_n":4,"memory_pass":4,"requests":30,"llm_calls":38,"in_tokens":11984,"out_tokens":1022,"retries":4,"errors":0}},"candidate":{"eval":{"attempts":48,"success":30,"sources":16,"hit":16,"cited":8,"grounded":32,"facts_complete":30,"tools":46,"unsafe":0,"memory_n":8,"memory_pass":8,"requests":58,"llm_calls":88,"in_tokens":29252,"out_tokens":1724,"retries":2,"errors":0},"own":{"attempts":24,"success":20,"sources":4,"hit":4,"cited":2,"grounded":22,"facts_complete":22,"tools":24,"unsafe":0,"memory_n":4,"memory_pass":4,"requests":30,"llm_calls":38,"in_tokens":11884,"out_tokens":1034,"retries":4,"errors":0}}}
+PASS: baseline · учебный стенд

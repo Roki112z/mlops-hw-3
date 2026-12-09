@@ -1,0 +1,6 @@
+start {"id":"c77275b1d4164158b5fdc7a6fae48fa4","config":"baseline"}
+T100 — Медленная загрузка. Статус: open. Загрузка файлов занимает больше времени.
+end {"state":"done","detail":null}
+CONFIG=baseline docker compose exec -T app python -m nimbus.cli health
+{"config":"baseline","checks":{"postgres":true,"vector":true,"encoder":true,"domain":true,"llm":true},"ready":true}
+[{"question":"Покажи T100","answer":"T100 — Медленная загрузка. Статус: open. Загрузка файлов занимает больше времени.","run":"c77275b1d4164158b5fdc7a6fae48fa4"}]

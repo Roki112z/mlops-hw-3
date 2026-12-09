@@ -24,6 +24,25 @@ wsl -d HSE-DE-HW1 -- docker compose exec -T app python -m nimbus.cli new
 
 Для другого OpenAI-совместимого сервера с локальной моделью в `.env` задайте `COMPOSE_PROFILES=`, `COMPOSE_LLM_URL=http://адрес-доступный-контейнеру/v1` и `LLM_MODEL=имя_модели`. Личный ключ при необходимости передаётся как `LLM_API_KEY` через окружение контейнера. Эксперимент и учёт ресурсов в этой работе рассчитаны на локальную модель. Параметр `LLM_URL` используется при запуске Python непосредственно на хосте. В `.env` конкретного стенда `MODEL_DIR` указывает на каталог с ранее загруженным файлом `qwen.gguf`.
 
+Для работы из WSL после перезагрузки компьютера откройте терминал дистрибутива, перейдите в каталог проекта и выполните `make up`. Открытый терминал удерживает дистрибутив запущенным.
+
+### Повтор замеров на GPU этого компьютера
+
+Образы Compose предназначены для переносимого запуска. Публикуемые измерения сделаны нативным приложением на Windows с той же БД в WSL и локальным llama.cpp через Vulkan. Для воспроизведения запустите в одном окне PowerShell из папки проекта:
+
+```powershell
+..\.runtime\hw3\llama\llama-server.exe -m ..\.runtime\hw3\qwen.gguf --alias nimbus-qwen --host 127.0.0.1 --port 18083 -ngl 99 -c 16384 -np 4 --flash-attn on
+```
+
+Во втором окне выполните команды ниже. На этом стенде окружение `.venv` уже подготовлено. Для нового Windows-клона нужны Python 3.11, зависимости из `requirements.txt` и сборка Vulkan для Windows x64 из релиза llama.cpp b13098. Различия версий нативного окружения указаны в [паспорте](reports/results/environment.json).
+
+```powershell
+$env:LLM_URL = 'http://127.0.0.1:18083/v1'
+.\.venv\Scripts\python -m tools.evaluate --config baseline
+.\.venv\Scripts\python -m tools.evaluate --config candidate
+.\.venv\Scripts\python -m tools.load --config baseline --level 1 4 8
+```
+
 ## Клиент
 
 В Linux/WSL задайте функцию `nd`. Скопируйте идентификатор из `new` в переменную `d`, затем идентификатор события `proposal` в `p`.

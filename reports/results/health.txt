@@ -1,0 +1,2 @@
+CONFIG=baseline docker compose exec -T app python -m nimbus.cli health
+{"config":"baseline","checks":{"postgres":true,"vector":true,"encoder":true,"domain":true,"llm":true},"ready":true}
