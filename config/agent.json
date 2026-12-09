@@ -1,0 +1,10 @@
+{
+  "baseline": {"lexical_weight": 0.0},
+  "candidate": {"lexical_weight": 0.16},
+  "top_k": 4, "chunk_chars": 620, "memory_k": 3,
+  "max_context_bytes": 10200, "history_turns": 3,
+  "request_seconds": 65, "http_seconds": 24, "retries": 1,
+  "parallel": 8, "max_calls": 3, "max_tools": 4, "max_repeat": 1,
+  "plan_tokens": 64, "answer_tokens": 165,
+  "temperature": 0, "seed": 41, "model": "nimbus-qwen"
+}

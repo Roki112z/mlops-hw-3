@@ -1,0 +1,9 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><title>Трассы NimbusDesk</title>
+<style>body{font:16px system-ui;max-width:1100px;margin:3rem auto;background:#f7f8fa;color:#172131}button,input,select{padding:.5rem}pre{white-space:pre-wrap;background:white;padding:1rem}select{max-width:100%}</style>
+<h1>Трассы NimbusDesk</h1><label>Токен <input id="token" type="password"></label> <button id="load">Загрузить запросы</button>
+<p><select id="runs"><option>Выберите запрос</option></select></p><pre id="detail"></pre>
+<script>
+async function get(path){let r=await fetch(path,{headers:{Authorization:'Bearer '+token.value}});if(!r.ok)throw Error('HTTP '+r.status);return r.json()}
+load.onclick=async()=>{try{let data=await get('/traces/list');runs.replaceChildren(new Option('Выберите запрос',''));for(let row of data)runs.add(new Option(row.config+' · '+row.state+' · '+row.input,row.id));detail.textContent=data.length+' запросов'}catch(e){detail.textContent=e.message}};
+runs.onchange=async()=>{if(runs.value)detail.textContent=JSON.stringify(await get('/runs/'+runs.value),null,2)};
+</script></html>

@@ -1,0 +1,14 @@
+name: contracts
+on: [push, pull_request]
+jobs:
+  contracts:
+    runs-on: ubuntu-latest
+    env:
+      COMPOSE_PROFILES: ""
+      COMPOSE_LLM_URL: http://unused.invalid/v1
+    steps:
+      - uses: actions/checkout@v4
+      - run: make up
+      - run: make test
+      - if: always()
+        run: make down

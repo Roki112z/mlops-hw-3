@@ -1,0 +1,16 @@
+name: local-model-evaluation
+on: workflow_dispatch
+jobs:
+  evaluate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - run: make up && make health
+      - run: make eval CONFIG=baseline && make eval CONFIG=candidate
+      - uses: actions/upload-artifact@v4
+        with:
+          name: real-model-attempts
+          path: reports/results/*-eval
+      - if: always()
+        run: make down

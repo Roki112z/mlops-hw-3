@@ -1,0 +1,46 @@
+name: nimbus-hw3
+x-runtime: &runtime
+  image: nimbus-hw3-app:1
+  build: .
+  env_file: .env
+  environment: &env
+    DATABASE_URL: postgresql://nimbus:${POSTGRES_PASSWORD}@db:5432/nimbus
+    DOMAIN_URL: http://domain:18082
+    LLM_URL: ${COMPOSE_LLM_URL:-http://model:8080/v1}
+    CONFIG: ${CONFIG:-baseline}
+  volumes:
+    - ./.models/e5:/app/.models/e5:ro
+    - ./reports:/app/reports
+  depends_on:
+    db: {condition: service_healthy}
+services:
+  db:
+    image: pgvector/pgvector:0.8.1-pg16-trixie
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_USER: nimbus
+      POSTGRES_DB: nimbus
+    ports: ["127.0.0.1:${DB_PORT:-15433}:5432"]
+    volumes: [dbdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U nimbus"]
+      interval: 3s
+      timeout: 2s
+      retries: 20
+  domain:
+    <<: *runtime
+    command: ["uvicorn", "nimbus.domain:app", "--host", "0.0.0.0", "--port", "18082"]
+  app:
+    <<: *runtime
+    depends_on:
+      db: {condition: service_healthy}
+      domain: {condition: service_started}
+    ports: ["127.0.0.1:${APP_PORT:-18081}:18081"]
+    command: ["uvicorn", "nimbus.api:app", "--host", "0.0.0.0", "--port", "18081"]
+  model:
+    image: ghcr.io/ggml-org/llama.cpp:server@sha256:e8da32ac2b1806db0afa27c50874d474cd8576437e452da17173991540b4dd41
+    profiles: [local]
+    volumes: ["${MODEL_DIR:-./.models}:/models:ro"]
+    command: ["-m", "/models/qwen.gguf", "--alias", "nimbus-qwen", "-c", "16384", "-np", "4", "--host", "0.0.0.0", "--port", "8080"]
+volumes:
+  dbdata: {}
